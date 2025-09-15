@@ -1,0 +1,7 @@
+.uploadArea {
+  transition: all 0.3s ease;
+}
+
+.dragActive {
+  transform: scale(1.02);
+}
