@@ -1,0 +1,21 @@
+{
+  "folders": [
+	{
+		"path": "."
+	}
+],
+  "settings": {
+    "runInPowerShell.PowershellCoreLocation": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+    "roo-cline.allowedCommands": [
+      "git log",
+      "git diff",
+      "git show",
+      "npx -y @jetbrains/mcp-proxy",
+      "npx"
+    ],
+    "roo-cline.newTaskRequireTodos": true,
+    "roo-cline.preventCompletionWithOpenTodos": true,
+    "roo-cline.vsCodeLmModelSelector": {},
+    "codium.codeCompletion.enable": false
+  }
+}

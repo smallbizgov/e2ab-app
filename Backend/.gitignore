@@ -159,6 +159,10 @@ venv.bak/
 .dmypy.json
 dmypy.json
 
+# json created by running: service init
+.service.json
+    .service-account.json
+
 # Pyre type checker
 .pyre/
 
