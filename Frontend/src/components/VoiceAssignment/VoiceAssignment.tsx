@@ -11,6 +11,7 @@ import {
   Button,
   IconButton,
   Chip,
+  CircularProgress,
 } from "@mui/material";
 import { PlayArrow as PlayIcon, Stop as StopIcon } from "@mui/icons-material";
 import { Character, Voice } from "../../types";
@@ -76,79 +77,88 @@ function VoiceAssignment({
         preview voices.
       </Typography>
 
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
-        {characters.map((character) => (
-          <Box key={character.id} sx={{ flex: "1 1 300px", maxWidth: "400px" }}>
-            <Card>
-              <CardContent>
-                <Typography variant="h6" gutterBottom>
-                  {character.name}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {character.dialogueCount} lines
-                </Typography>
+      {loading ? (
+        <Box sx={{ display: "flex", justifyContent: "center", my: 4 }}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+          {characters.map((character) => (
+            <Box
+              key={character.id}
+              sx={{ flex: "1 1 300px", maxWidth: "400px" }}
+            >
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    {character.name}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {character.dialogueCount} lines
+                  </Typography>
 
-                <Box sx={{ mt: 2 }}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel>Select Voice</InputLabel>
-                    <Select
-                      value={voiceAssignments[character.id] || ""}
-                      onChange={(e) =>
-                        handleVoiceChange(character.id, e.target.value)
-                      }
-                      label="Select Voice"
-                    >
-                      {availableVoices.map((voice) => (
-                        <MenuItem key={voice.name} value={voice.name}>
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 1,
-                            }}
-                          >
-                            <Typography>{voice.name}</Typography>
-                            <Chip
-                              label={`${voice.language} ${voice.gender}`}
-                              size="small"
-                              variant="outlined"
-                            />
-                          </Box>
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Box>
-
-                {voiceAssignments[character.id] && (
-                  <Box sx={{ mt: 1 }}>
-                    <IconButton
-                      size="small"
-                      onClick={() =>
-                        handlePreviewVoice(voiceAssignments[character.id])
-                      }
-                      color={
-                        playingVoice === voiceAssignments[character.id]
-                          ? "secondary"
-                          : "primary"
-                      }
-                    >
-                      {playingVoice === voiceAssignments[character.id] ? (
-                        <StopIcon />
-                      ) : (
-                        <PlayIcon />
-                      )}
-                    </IconButton>
-                    <Typography variant="caption" sx={{ ml: 1 }}>
-                      Preview
-                    </Typography>
+                  <Box sx={{ mt: 2 }}>
+                    <FormControl fullWidth size="small">
+                      <InputLabel>Select Voice</InputLabel>
+                      <Select
+                        value={voiceAssignments[character.id] || ""}
+                        onChange={(e) =>
+                          handleVoiceChange(character.id, e.target.value)
+                        }
+                        label="Select Voice"
+                      >
+                        {availableVoices.map((voice) => (
+                          <MenuItem key={voice.name} value={voice.name}>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                              }}
+                            >
+                              <Typography>{voice.name}</Typography>
+                              <Chip
+                                label={`${voice.language} ${voice.gender}`}
+                                size="small"
+                                variant="outlined"
+                              />
+                            </Box>
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
                   </Box>
-                )}
-              </CardContent>
-            </Card>
-          </Box>
-        ))}
-      </Box>
+
+                  {voiceAssignments[character.id] && (
+                    <Box sx={{ mt: 1 }}>
+                      <IconButton
+                        size="small"
+                        onClick={() =>
+                          handlePreviewVoice(voiceAssignments[character.id])
+                        }
+                        color={
+                          playingVoice === voiceAssignments[character.id]
+                            ? "secondary"
+                            : "primary"
+                        }
+                      >
+                        {playingVoice === voiceAssignments[character.id] ? (
+                          <StopIcon />
+                        ) : (
+                          <PlayIcon />
+                        )}
+                      </IconButton>
+                      <Typography variant="caption" sx={{ ml: 1 }}>
+                        Preview
+                      </Typography>
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Box>
+          ))}
+        </Box>
+      )}
 
       <Box sx={{ mt: 4, textAlign: "center" }}>
         <Button

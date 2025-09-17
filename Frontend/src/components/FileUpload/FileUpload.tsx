@@ -1,12 +1,5 @@
 import { useState, useRef, DragEvent, ChangeEvent } from "react";
-import {
-  Box,
-  Button,
-  Typography,
-  LinearProgress,
-  Alert,
-  Paper,
-} from "@mui/material";
+import { Box, Button, Typography, Alert, Paper } from "@mui/material";
 import { CloudUpload as CloudUploadIcon } from "@mui/icons-material";
 import styles from "./FileUpload.module.css";
 
@@ -120,6 +113,7 @@ function FileUpload({
           accept={acceptedFormats.join(",")}
           onChange={handleChange}
           style={{ display: "none" }}
+          title="File Upload"
         />
       </Paper>
 

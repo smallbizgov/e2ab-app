@@ -1,5 +1,6 @@
 from flask import jsonify
 
+
 class APIError(Exception):
     """Base class for API errors"""
     def __init__(self, message, status_code=400, payload=None):
@@ -15,20 +16,24 @@ class APIError(Exception):
         rv['code'] = self.status_code
         return rv
 
+
 class ValidationError(APIError):
     """Validation error"""
     def __init__(self, message, payload=None):
         super().__init__(message, 400, payload)
+
 
 class NotFoundError(APIError):
     """Resource not found error"""
     def __init__(self, message, payload=None):
         super().__init__(message, 404, payload)
 
+
 class AuthorizationError(APIError):
     """Authorization error"""
     def __init__(self, message, payload=None):
         super().__init__(message, 401, payload)
+
 
 def register_error_handlers(app):
     """Register error handlers for the application"""

@@ -1,0 +1,152 @@
+openapi: 3.1.0
+info:
+  title: EtoAudioBook API
+  description: API for generating audiobooks from text.
+  version: 1.0.0
+
+servers:
+  - url: /api/v1
+    description: API server
+
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      responses:
+        "201":
+          description: User created successfully
+  /auth/login:
+    post:
+      summary: Authenticate user and get token
+      responses:
+        "200":
+          description: User authenticated successfully
+  /projects:
+    get:
+      summary: Get all projects for the authenticated user
+      responses:
+        "200":
+          description: A list of projects
+    post:
+      summary: Create a new project
+      responses:
+        "201":
+          description: Project created successfully
+  /projects/{projectId}:
+    get:
+      summary: Get project details
+      responses:
+        "200":
+          description: Project details
+    put:
+      summary: Update project details
+      responses:
+        "200":
+          description: Project updated successfully
+    delete:
+      summary: Delete a project
+      responses:
+        "204":
+          description: Project deleted successfully
+  /projects/{projectId}/manuscripts:
+    post:
+      summary: Upload a manuscript
+      responses:
+        "201":
+          description: Manuscript uploaded successfully
+    get:
+      summary: Get all manuscripts for a project
+      responses:
+        "200":
+          description: A list of manuscripts
+  /projects/{projectId}/manuscripts/{manuscriptId}:
+    get:
+      summary: Get manuscript details
+      responses:
+        "200":
+          description: Manuscript details
+    put:
+      summary: Update manuscript
+      responses:
+        "200":
+          description: Manuscript updated successfully
+    delete:
+      summary: Delete manuscript
+      responses:
+        "204":
+          description: Manuscript deleted successfully
+  /projects/{projectId}/manuscripts/{manuscriptId}/characters:
+    post:
+      summary: Detect characters in manuscript
+      responses:
+        "202":
+          description: Character detection started
+    get:
+      summary: Get detected characters
+      responses:
+        "200":
+          description: A list of characters
+  /projects/{projectId}/manuscripts/{manuscriptId}/characters/{characterId}:
+    put:
+      summary: Update character details
+      responses:
+        "200":
+          description: Character updated successfully
+  /voices:
+    get:
+      summary: Get available voices
+      responses:
+        "200":
+          description: A list of voices
+  /projects/{projectId}/voice-assignments:
+    post:
+      summary: Assign voices to characters
+      responses:
+        "201":
+          description: Voice assignment created successfully
+    get:
+      summary: Get voice assignments
+      responses:
+        "200":
+          description: A list of voice assignments
+  /projects/{projectId}/audio-generation:
+    post:
+      summary: Generate audiobook
+      responses:
+        "202":
+          description: Audio generation started
+  /projects/{projectId}/audio-generation/{jobId}:
+    get:
+      summary: Get audio generation status
+      responses:
+        "200":
+          description: Audio generation status
+  /projects/{projectId}/audio:
+    get:
+      summary: Get all generated audio files for a project
+      responses:
+        "200":
+          description: A list of audio files
+  /projects/{projectId}/audio/{audioId}:
+    get:
+      summary: Get audio file details
+      responses:
+        "200":
+          description: Audio file details
+    delete:
+      summary: Delete audio file
+      responses:
+        "204":
+          description: Audio file deleted successfully
+  /projects/{projectId}/export:
+    post:
+      summary: Export audiobook in different formats
+      responses:
+        "202":
+          description: Export started
+  /projects/{projectId}/export/{exportId}:
+    get:
+      summary: Get export status
+      responses:
+        "200":
+          description: Export status

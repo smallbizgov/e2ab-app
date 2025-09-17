@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Character, Voice, SynthesizeResponse } from "../types";
+import { Character, Voice, SynthesizeResponse, Project, ProjectData } from "../types";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5001/etoaudiobook-app/us-central1";
 
@@ -25,6 +25,21 @@ api.interceptors.response.use(
 );
 
 export const apiService = {
+  // Projects
+  createProject: async (project: ProjectData): Promise<Project> => {
+    const response = await api.post("/projects", project);
+    return response.data as Project;
+  },
+  getProjects: async (): Promise<Project[]> => {
+    const response = await api.get("/projects");
+    return response.data as Project[];
+  },
+  updateProject: async (id: string, data: Partial<Project>): Promise<Project> => {
+    const response = await api.patch(`/projects/${id}`, data);
+    return response.data as Project;
+  },
+
+  // Role detection and voices
   detectRoles: async (file: File): Promise<Character[]> => {
     try {
       const formData = new FormData();

@@ -2,9 +2,9 @@
 from firebase_functions import https_fn
 from firebase_functions.options import set_global_options
 from firebase_admin import initialize_app, firestore
-from google.cloud import texttospeech
 import json
 from character_extraction import extract_characters
+from google_tts import GoogleTTSProvider
 
 
 set_global_options(max_instances=10)
@@ -13,7 +13,13 @@ initialize_app()
 
 @https_fn.on_request()
 def voices(req: https_fn.Request) -> https_fn.Response:
-    """Get available Text-to-Speech voices"""
+    """Get available English Text-to-Speech voices with filtering.
+
+    Query params (optional):
+    - engine: neural2|wavenet|standard (comma-separated allowed)
+    - locales: en-US,en-GB,... (comma-separated)
+    - gender: MALE|FEMALE|NEUTRAL
+    """
 
     # Handle preflight OPTIONS request
     if req.method == 'OPTIONS':
@@ -25,19 +31,43 @@ def voices(req: https_fn.Request) -> https_fn.Response:
         return https_fn.Response('', status=204, headers=headers)
 
     try:
-        client = texttospeech.TextToSpeechClient()
-        response = client.list_voices()
+        params = req.args or {}
+        engine_param = params.get('engine')  # e.g., "neural2,wavenet"
+        locales_param = params.get('locales')  # e.g., "en-US,en-GB"
+        gender_param = params.get('gender')  # e.g., "FEMALE"
 
-        voices_list = [
-            {
-                "name": voice.name,
-                "language_codes": list(voice.language_codes),
-                "ssml_gender": texttospeech.SsmlVoiceGender(
-                    voice.ssml_gender
-                ).name,
-            }
-            for voice in response.voices
-        ]
+        engines = [e.strip() for e in engine_param.split(',')] \
+            if engine_param else None
+        locales = [loc.strip() for loc in locales_param.split(',')] \
+            if locales_param else None
+        gender = gender_param.strip() if gender_param else None
+
+        provider = GoogleTTSProvider()
+        voices_list = provider.list_voices(
+            language_prefix='en',
+            engines=engines,
+            locales=locales,
+            gender=gender,
+        )
+
+        # Include summary counts
+        counts = {
+            'total': len(voices_list),
+            'by_engine': {},
+            'by_locale': {},
+        }
+        for v in voices_list:
+            engine = v['engine']
+            counts['by_engine'][engine] = (
+                counts['by_engine'].get(engine, 0) + 1
+            )
+            for lc in v.get('language_codes', []):
+                counts['by_locale'][lc] = counts['by_locale'].get(lc, 0) + 1
+
+        payload = {
+            'count': counts,
+            'voices': voices_list,
+        }
 
         headers = {
             'Content-Type': 'application/json',
@@ -45,7 +75,7 @@ def voices(req: https_fn.Request) -> https_fn.Response:
         }
 
         return https_fn.Response(
-            json.dumps(voices_list),
+            json.dumps(payload),
             status=200,
             headers=headers
         )
@@ -54,6 +84,32 @@ def voices(req: https_fn.Request) -> https_fn.Response:
         headers = {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*'
+        }
+        return https_fn.Response(
+            json.dumps({'error': str(e)}),
+            status=500,
+            headers=headers
+        )
+
+
+@https_fn.on_request()
+def projects(req: https_fn.Request) -> https_fn.Response:
+    """Get all projects from Firestore."""
+    try:
+        db = firestore.client()
+        projects_ref = db.collection('projects').stream()
+        projects_list = [doc.to_dict() for doc in projects_ref]
+        headers = {
+            'Content-Type': 'application/json',
+        }
+        return https_fn.Response(
+            json.dumps(projects_list),
+            status=200,
+            headers=headers
+        )
+    except Exception as e:
+        headers = {
+            'Content-Type': 'application/json',
         }
         return https_fn.Response(
             json.dumps({'error': str(e)}),

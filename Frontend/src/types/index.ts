@@ -14,6 +14,12 @@ export interface Project {
   audioUrl?: string;
 }
 
+export type ProjectData = Partial<
+  Pick<Project, "title" | "originalText" | "voiceAssignments" | "characters">
+> & {
+  title: string;
+};
+
 export interface GenerationJob {
   id: string;
   projectId: string;
@@ -54,4 +60,13 @@ export interface GetVoicesResponse {
 export interface SynthesizeResponse {
   jobId: string;
   estimated_time: number;
+}
+
+export interface AudioSegment {
+  id: string;
+  text: string;
+  character: string;
+  voiceId: string;
+  audioUrl?: string;
+  duration?: number;
 }

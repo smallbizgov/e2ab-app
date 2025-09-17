@@ -32,7 +32,8 @@ type AppAction =
   | { type: "GENERATION_COMPLETE"; payload: string }
   | { type: "GENERATION_ERROR"; payload: string }
   | { type: "SET_VOICES"; payload: Voice[] }
-  | { type: "RESET" };
+  | { type: "RESET" }
+  | { type: "CLEAR_ERROR" };
 
 function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
@@ -70,6 +71,8 @@ function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, voices: action.payload };
     case "RESET":
       return initialState;
+    case "CLEAR_ERROR":
+      return { ...state, error: null };
     default:
       return state;
   }

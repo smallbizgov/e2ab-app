@@ -1,33 +1,38 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router";
-import { Container, Typography, Alert, Snackbar } from "@mui/material";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Alert, Snackbar } from "@mui/material";
 import { useApp } from "./context/AppContext";
 import Home from "./pages/Home";
 import Upload from "./pages/Upload";
 import VoiceSetup from "./pages/VoiceSetup";
-import AudioGeneration from "./pages/AudioGeneration";
-import AudioPlayer from "./pages/AudioPlayer";
+import AudioGeneration from "./components/AudioGeneration/AudioGeneration";
+import AudioPlayer from "./components/AudioPlayer/AudioPlayer";
+import Dashboard from "./pages/Dashboard";
+import Projects from "./pages/Projects";
+import AppShell from "./components/AppShell/AppShell";
+import PageTransition from "./components/PageTransition/PageTransition";
 
 function AppContent() {
   const { state, dispatch } = useApp();
 
   const handleCloseError = () => {
-    dispatch({ type: "GENERATION_ERROR", payload: "" });
+    dispatch({ type: "CLEAR_ERROR" });
   };
 
   return (
     <>
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Typography variant="h3" component="h1" gutterBottom align="center">
-          EtoAudioBook
-        </Typography>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/upload" element={<Upload />} />
-          <Route path="/voice-setup" element={<VoiceSetup />} />
-          <Route path="/audio-generation" element={<AudioGeneration />} />
-          <Route path="/audio-player" element={<AudioPlayer />} />
-        </Routes>
-      </Container>
+      <AppShell>
+        <PageTransition>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/upload" element={<Upload />} />
+            <Route path="/voice-setup" element={<VoiceSetup />} />
+            <Route path="/audio-generation" element={<AudioGeneration />} />
+            <Route path="/audio-player" element={<AudioPlayer />} />
+          </Routes>
+        </PageTransition>
+      </AppShell>
 
       <Snackbar
         open={!!state.error}
